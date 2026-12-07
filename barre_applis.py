@@ -117,7 +117,7 @@ def texte_fenetre(h):
 u32.IsWindow.restype = ctypes.c_bool
 u32.IsWindow.argtypes = [ctypes.c_void_p]
 
-VERSION = "1.0"
+VERSION = "1.1"
 NOM_APPLI = "BARRE APPLIS ADRIEN"
 URL_GITHUB = "https://github.com/courrier-adrien/BARRE-APPLIS-ADRIEN"
 if getattr(sys, "frozen", False):
@@ -361,6 +361,15 @@ class Barre(QWidget):
         self.inscrite = False
         self.minuteur = QTimer(self)
         self.minuteur.timeout.connect(self.actualiser)
+        # Fichier glissé (depuis l'explorateur…) qui s'arrête sur le bouton d'une
+        # fenêtre : elle passe au premier plan pour qu'on y dépose le fichier,
+        # comme sur la barre des tâches de Windows (07/12/2026, demandé)
+        self.setAcceptDrops(True)
+        self._survol_glisse = None
+        self.minuteur_survol = QTimer(self)
+        self.minuteur_survol.setSingleShot(True)
+        self.minuteur_survol.setInterval(500)
+        self.minuteur_survol.timeout.connect(self._afficher_survolee)
 
     # -- barre réservée ------------------------------------------------------
     def inscrire(self):
@@ -460,6 +469,45 @@ class Barre(QWidget):
         except Exception:
             pass
         return False, 0
+
+    # -- fichier glissé au-dessus d'un bouton ---------------------------------
+    def _bouton_sous(self, pos):
+        w = self.childAt(pos.toPoint())
+        while w is not None and not hasattr(w, "hwnd"):
+            w = w.parentWidget() if w is not self else None
+        return w
+
+    def dragEnterEvent(self, ev):
+        ev.acceptProposedAction()                 # sinon plus aucun mouvement n'arrive
+        self._suivre_survol(ev.position())
+
+    def dragMoveEvent(self, ev):
+        self._suivre_survol(ev.position())
+        ev.ignore()                               # rien ne se dépose sur la barre elle-même
+
+    def dragLeaveEvent(self, ev):
+        self._survol_glisse = None
+        self.minuteur_survol.stop()
+
+    def dropEvent(self, ev):
+        self._survol_glisse = None
+        self.minuteur_survol.stop()
+        ev.ignore()
+
+    def _suivre_survol(self, pos):
+        b = self._bouton_sous(pos)
+        if b is not self._survol_glisse:
+            self._survol_glisse = b
+            if b is None:
+                self.minuteur_survol.stop()
+            else:
+                self.minuteur_survol.start()      # une demi-seconde sur le même bouton
+
+    def _afficher_survolee(self):
+        b = self._survol_glisse
+        if b is not None and u32.IsWindow(b.hwnd):
+            premier_plan(b.hwnd)
+            QTimer.singleShot(150, self.actualiser)
 
     def contextMenuEvent(self, ev):
         """Clic droit sur la partie vide de la barre."""
