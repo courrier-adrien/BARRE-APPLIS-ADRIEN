@@ -1,0 +1,38 @@
+BARRE APPLIS ADRIEN
+===================
+
+Une barre avec vos fenetres ouvertes, qui range chaque fenetre dans une
+moitie d'ecran d'un seul clic. Pour Windows 10 et 11, sans installation.
+
+LANCER : double-clic sur "BARRE APPLIS ADRIEN.exe". La barre apparait en
+haut de l'ecran ; Windows lui reserve sa place.
+(Si Windows affiche "Windows a protege votre ordinateur" : Informations
+complementaires, puis Executer quand meme.)
+
+SUR LE BOUTON D'UNE FENETRE
+  Clic gauche ................ moitie gauche de l'ecran
+  Clic droit ................. moitie droite de l'ecran
+  Molette vers soi ........... affiche la fenetre au premier plan
+  Molette vers l'exterieur ... reduit la fenetre
+  Appuyer et glisser ......... change l'ordre des boutons (garde)
+
+MINI-BOUTONS
+  W : fait apparaitre la barre des taches de Windows quand elle est masquee
+  X : ferme la barre
+
+CLIC DROIT sur la partie vide, W ou X :
+  Placer la barre : en haut, en bas, a gauche ou a droite (choix garde)
+  A propos : numero de version
+
+LANCER AVEC WINDOWS : Windows + R, taper shell:startup, Entree ; y mettre
+un raccourci vers "BARRE APPLIS ADRIEN.exe".
+
+DESINSTALLER : fermer la barre, supprimer ce dossier et, si on veut,
+%LOCALAPPDATA%\BARRE APPLIS ADRIEN (reglages).
+
+Mode d'emploi et nouvelles versions :
+https://github.com/courrier-adrien/barre-applis
+
+Copyright Stephane Grannec-Besson - Licence PolyForm Noncommercial 1.0.0
+(fichier LICENSE.txt) : usage commercial interdit.
+Utilise Qt for Python (PySide6), licence LGPL v3 (bibliotheques dans _internal).
