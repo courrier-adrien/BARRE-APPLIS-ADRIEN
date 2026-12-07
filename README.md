@@ -8,7 +8,7 @@ Pour Windows 10 et 11. Gratuit, sans installation, sans publicité.
 
 ## Télécharger
 
-👉 **[Dernière version](https://github.com/courrier-adrien/barre-applis/releases/latest)** : fichier `BARRE.APPLIS.ADRIEN.x.x.zip`.
+👉 **[Dernière version](https://github.com/courrier-adrien/BARRE-APPLIS-ADRIEN/releases/latest)** : fichier `BARRE.APPLIS.ADRIEN.x.x.zip`.
 
 1. Décompressez le zip où vous voulez (par exemple dans `Documents`).
 2. Ouvrez le dossier **BARRE APPLIS ADRIEN** et lancez **BARRE APPLIS ADRIEN.exe**.

@@ -119,7 +119,7 @@ u32.IsWindow.argtypes = [ctypes.c_void_p]
 
 VERSION = "1.0"
 NOM_APPLI = "BARRE APPLIS ADRIEN"
-URL_GITHUB = "https://github.com/courrier-adrien/barre-applis"
+URL_GITHUB = "https://github.com/courrier-adrien/BARRE-APPLIS-ADRIEN"
 if getattr(sys, "frozen", False):
     DOSSIER_PROG = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
     DOSSIER_DONNEES = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), NOM_APPLI)

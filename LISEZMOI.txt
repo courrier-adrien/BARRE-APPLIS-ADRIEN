@@ -31,7 +31,7 @@ DESINSTALLER : fermer la barre, supprimer ce dossier et, si on veut,
 %LOCALAPPDATA%\BARRE APPLIS ADRIEN (reglages).
 
 Mode d'emploi et nouvelles versions :
-https://github.com/courrier-adrien/barre-applis
+https://github.com/courrier-adrien/BARRE-APPLIS-ADRIEN
 
 Copyright Stephane Grannec-Besson - Licence PolyForm Noncommercial 1.0.0
 (fichier LICENSE.txt) : usage commercial interdit.
