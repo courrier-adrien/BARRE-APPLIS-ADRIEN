@@ -117,7 +117,7 @@ def texte_fenetre(h):
 u32.IsWindow.restype = ctypes.c_bool
 u32.IsWindow.argtypes = [ctypes.c_void_p]
 
-VERSION = "1.1"
+VERSION = "1.2"
 NOM_APPLI = "BARRE APPLIS ADRIEN"
 URL_GITHUB = "https://github.com/courrier-adrien/BARRE-APPLIS-ADRIEN"
 if getattr(sys, "frozen", False):
@@ -545,6 +545,9 @@ class Barre(QWidget):
     def closeEvent(self, ev):
         self.desinscrire()
         super().closeEvent(ev)
+        # Fenêtre « Tool » : Qt ne la compte pas comme dernière fenêtre, le
+        # programme restait ouvert (et bloquait une relance) après un WM_CLOSE
+        QTimer.singleShot(0, QApplication.quit)
 
     # -- boutons -------------------------------------------------------------
     def actualiser(self):
