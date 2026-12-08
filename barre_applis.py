@@ -99,6 +99,9 @@ sh32.SHAppBarMessage.argtypes = [ctypes.c_ulong, ctypes.POINTER(APPBARDATA)]
 ENUM = ctypes.WINFUNCTYPE(ctypes.c_int, vp, ctypes.c_ssize_t)
 
 ABM_NEW, ABM_REMOVE, ABM_QUERYPOS, ABM_SETPOS = 0, 1, 2, 3
+u32.RegisterWindowMessageW.restype = ctypes.c_uint
+u32.RegisterWindowMessageW.argtypes = [ctypes.c_wchar_p]
+MSG_TASKBAR_CREATED = u32.RegisterWindowMessageW("TaskbarCreated")   # envoyé à chaque redémarrage de l'Explorateur
 # Côté de l'écran (07/12/2026, demandé : comme la barre des tâches, sur les 4 côtés)
 COTES = {"haut": 1, "bas": 3, "gauche": 0, "droite": 2}    # ABE_TOP, ABE_BOTTOM, ABE_LEFT, ABE_RIGHT
 NOMS_COTES = {"haut": "En haut", "bas": "En bas", "gauche": "À gauche", "droite": "À droite"}
@@ -117,7 +120,7 @@ def texte_fenetre(h):
 u32.IsWindow.restype = ctypes.c_bool
 u32.IsWindow.argtypes = [ctypes.c_void_p]
 
-VERSION = "1.2"
+VERSION = "1.3"
 NOM_APPLI = "BARRE APPLIS ADRIEN"
 URL_GITHUB = "https://github.com/courrier-adrien/BARRE-APPLIS-ADRIEN"
 if getattr(sys, "frozen", False):
@@ -383,6 +386,13 @@ class Barre(QWidget):
         self.minuteur.start(600)
         self.actualiser()
 
+    def reinscrire(self):
+        abd = APPBARDATA(cbSize=ctypes.sizeof(APPBARDATA), hWnd=self.hwnd)
+        sh32.SHAppBarMessage(ABM_REMOVE, ctypes.byref(abd))
+        abd = APPBARDATA(cbSize=ctypes.sizeof(APPBARDATA), hWnd=self.hwnd, uCallbackMessage=0x8000 + 77)
+        sh32.SHAppBarMessage(ABM_NEW, ctypes.byref(abd))
+        self.positionner()
+
     def positionner(self):
         mi = MONITORINFO()
         mi.cbSize = ctypes.sizeof(mi)
@@ -390,10 +400,13 @@ class Barre(QWidget):
         abd = APPBARDATA(cbSize=ctypes.sizeof(APPBARDATA), hWnd=self.hwnd, uEdge=COTES[self.cote])
         e = self.epaisseur_px()
         m = mi.rcMonitor
-        abd.rc = {"haut": RECT(m.left, m.top, m.right, m.top + e),
-                  "bas": RECT(m.left, m.bottom - e, m.right, m.bottom),
-                  "gauche": RECT(m.left, m.top, m.left + e, m.bottom),
-                  "droite": RECT(m.right - e, m.top, m.right, m.bottom)}[self.cote]
+        # Dans l'autre sens, on s'arrête aux barres réservées des côtés
+        # (une autre barre réservée à gauche…) : Windows ne le fait pas tout seul
+        z = mi.rcWork
+        abd.rc = {"haut": RECT(z.left, m.top, z.right, m.top + e),
+                  "bas": RECT(z.left, m.bottom - e, z.right, m.bottom),
+                  "gauche": RECT(m.left, z.top, m.left + e, z.bottom),
+                  "droite": RECT(m.right - e, z.top, m.right, z.bottom)}[self.cote]
         # Windows la décale pour laisser la place aux autres barres (barre des
         # tâches, autres barres réservées…) ; on remet ensuite notre épaisseur
         sh32.SHAppBarMessage(ABM_QUERYPOS, ctypes.byref(abd))
@@ -453,6 +466,8 @@ class Barre(QWidget):
         self._orienter()
         if self.inscrite:
             self.positionner()
+            # La zone utile gardait encore l'ancienne place : on recale
+            QTimer.singleShot(300, self.positionner)
 
     def desinscrire(self):
         if self.inscrite:
@@ -466,6 +481,11 @@ class Barre(QWidget):
             # MSG : hwnd (8 octets) puis message (4 octets) en 64 bits
             if msg[2] == 0x8000 + 77 and self.inscrite:
                 QTimer.singleShot(0, self.positionner)               # ABN_POSCHANGED et autres
+            elif msg[2] == MSG_TASKBAR_CREATED and self.inscrite:
+                # L'Explorateur de Windows a redémarré (08/12/2026) : il a oublié
+                # les barres réservées, les fenêtres passaient sous la barre.
+                # On se déclare de nouveau.
+                QTimer.singleShot(1000, self.reinscrire)
         except Exception:
             pass
         return False, 0
